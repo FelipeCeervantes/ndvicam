@@ -1,0 +1,26 @@
+name: Revisión
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sintaxis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Python (scripts de la Pi y herramientas)
+        run: python -m py_compile raspberry-pi/scripts/*.py raspberry-pi/demo_ventanas/*.py raspberry-pi/legacy/*.py tools/*.py
+      - name: JavaScript (hooks y migraciones de PocketBase)
+        run: for f in server/pocketbase/pb_hooks/*.js server/pocketbase/pb_migrations/*.js; do node --check "$f"; done
+      - name: Shell (demo de la Pi)
+        run: for f in raspberry-pi/demo_ventanas/*.sh; do bash -n "$f"; done
+      - name: Colección de Postman
+        run: python -c "import json; json.load(open('tools/NDVICam.postman_collection.json', encoding='utf-8'))"

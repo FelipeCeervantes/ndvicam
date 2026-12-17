@@ -1,0 +1,49 @@
+# --- Secretos -------------------------------------------------------------
+.env
+*.env
+.env*
+
+# --- Servidor PocketBase -------------------------------------------------
+server/pocketbase/pocketbase
+server/pocketbase/pocketbase.exe
+server/pocketbase/pb_data/
+
+# --- Fotos y capturas generadas en la Pi -----------------------------------
+/capturas/
+/ndvicam_pendientes/
+*.log
+
+# --- Python ----------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+
+# --- iOS (xtool / SwiftPM) -------------------------------------------------
+apps/ios/.build/
+apps/ios/xtool/
+.swiftpm/
+*.ipa
+
+# --- Delphi / RAD Studio ---------------------------------------------------
+*.dcu
+*.exe
+*.identcache
+*.dproj.local
+*.deployproj
+__history/
+__recovery/
+Android/
+Android64/
+Win32/
+Win64/
+
+# --- Binarios de las apps --------------------------------------------------
+*.apk
+*.aab
+*.keystore
+
+# --- Sistema ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

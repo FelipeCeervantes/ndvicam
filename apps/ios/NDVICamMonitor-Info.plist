@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>NDVICam</string>
+    <!-- La Pi sirve PocketBase por http en la red local: sin esto iOS bloquea las peticiones. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>NDVICam se conecta a la Raspberry Pi de tu red para ver y tomar capturas.</string>
+    <!-- Pestaña Análisis: la foto se toma y se analiza en el teléfono; no se sube a ningún lado. -->
+    <key>NSCameraUsageDescription</key>
+    <string>NDVICam usa la cámara para tomar la foto de las plantas y calcular el índice de vegetación en el teléfono.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>NDVICam guarda en tus fotos el mapa de colores que generas en la pestaña Análisis.</string>
+    <key>UIUserInterfaceStyle</key>
+    <string>Dark</string>
+</dict>
+</plist>

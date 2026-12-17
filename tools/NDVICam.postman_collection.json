@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "NDVICam - PocketBase API",
+    "description": "Coleccion de pruebas para el backend PocketBase del proyecto NDVICam.\n\nRequiere el entorno 'NDVICam local' con las variables base_url y token.\n\nORDEN DE USO: ejecuta primero '1. Login' y luego '2. Listar grabaciones'. Ese segundo request guarda automaticamente record_id y clip_file, que usan los requests 4, 6 y 7. Asi ninguna peticion depende de un id escrito a mano.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "record_id",
+      "value": "",
+      "description": "Se rellena solo al ejecutar '2. Listar grabaciones'"
+    },
+    {
+      "key": "clip_file",
+      "value": "",
+      "description": "Se rellena solo al ejecutar '2. Listar grabaciones'"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login superusuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login correcto\", () => pm.response.to.have.status(200));",
+              "",
+              "if (pm.response.code === 200) {",
+              "    pm.environment.set(\"token\", pm.response.json().token);",
+              "    pm.test(\"Devuelve token\", () => {",
+              "        pm.expect(pm.environment.get(\"token\")).to.not.be.empty;",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identity\": \"TU-CORREO\",\n  \"password\": \"{{clave}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/collections/_superusers/auth-with-password",
+          "host": ["{{base_url}}"],
+          "path": ["api", "collections", "_superusers", "auth-with-password"]
+        },
+        "description": "Sustituye TU-CORREO y TU-PASSWORD por las credenciales del superusuario. El script guarda el token en el entorno automaticamente, sin copiarlo a mano: asi se evita el error 'Invalid character in header content', que ocurre cuando el token se pega con saltos de linea."
+      }
+    },
+    {
+      "name": "2. Listar grabaciones",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "",
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Hay al menos una grabacion\", () => {",
+              "    pm.expect(d.totalItems).to.be.above(0);",
+              "});",
+              "",
+              "// Solo las grabaciones que traen archivo adjunto.",
+              "// No se asume que sea la primera: un registro sin video",
+              "// puede encabezar el listado y no es un error.",
+              "const conVideo = (d.items || []).filter(g => g.clip);",
+              "",
+              "pm.test(\"Al menos una grabacion tiene video\", () => {",
+              "    pm.expect(conVideo.length).to.be.above(0);",
+              "});",
+              "",
+              "// Deja preparados los datos para los requests 4, 6 y 7.",
+              "if (conVideo.length > 0) {",
+              "    pm.collectionVariables.set(\"record_id\", conVideo[0].id);",
+              "    pm.collectionVariables.set(\"clip_file\", conVideo[0].clip);",
+              "    console.log(\"record_id =\", conVideo[0].id);",
+              "    console.log(\"clip_file =\", conVideo[0].clip);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "{{token}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/collections/grabaciones/records?sort=-created",
+          "host": ["{{base_url}}"],
+          "path": ["api", "collections", "grabaciones", "records"],
+          "query": [
+            { "key": "sort", "value": "-created", "description": "Mas recientes primero" }
+          ]
+        },
+        "description": "Listado paginado: devuelve items, page, perPage, totalItems y totalPages.\n\nAdemas de validar la respuesta, guarda en variables de coleccion el id y el nombre de archivo de la primera grabacion QUE TENGA VIDEO, para que el resto de las peticiones no dependan de identificadores escritos a mano."
+      }
+    },
+    {
+      "name": "3. Filtrar, ordenar y paginar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Solo devuelve espectro rgb\", () => {",
+              "    pm.response.json().items.forEach(g => {",
+              "        pm.expect(g.espectro).to.eql(\"rgb\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "{{token}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/collections/grabaciones/records?filter=(espectro='rgb')&sort=-created&fields=id,sesion,espectro,clip&perPage=10",
+          "host": ["{{base_url}}"],
+          "path": ["api", "collections", "grabaciones", "records"],
+          "query": [
+            { "key": "filter", "value": "(espectro='rgb')", "description": "Solo espectro visible. Prueba tambien (sesion~'parcela') o (duracion>15) o combinaciones con &&" },
+            { "key": "sort", "value": "-created", "description": "El guion invierte el orden: mas recientes primero" },
+            { "key": "fields", "value": "id,sesion,espectro,clip", "description": "Recorta la respuesta a los campos necesarios" },
+            { "key": "perPage", "value": "10", "description": "Tamano de pagina" }
+          ]
+        },
+        "description": "Filtrado, ordenamiento, proyeccion de campos y paginacion en una sola peticion."
+      }
+    },
+    {
+      "name": "4. Ver una grabacion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Trae el campo espectro\", () => {",
+              "    pm.expect(pm.response.json().espectro).to.be.oneOf([\"rgb\", \"ir\"]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "{{token}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/collections/grabaciones/records/{{record_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "collections", "grabaciones", "records", "{{record_id}}"]
+        },
+        "description": "Consulta individual. Usa la variable record_id, que rellena el request 2: ejecuta ese primero."
+      }
+    },
+    {
+      "name": "5. Subir una grabacion",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "{{token}}" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "clip", "type": "file", "src": [], "description": "Selecciona un MP4 de menos de 50 MB" },
+            { "key": "sesion", "value": "parcela-01", "type": "text" },
+            { "key": "secuencia", "value": "1", "type": "text" },
+            { "key": "duracion", "value": "20", "type": "text" },
+            { "key": "espectro", "value": "rgb", "type": "text" },
+            { "key": "notas", "value": "Captura de prueba", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/collections/grabaciones/records",
+          "host": ["{{base_url}}"],
+          "path": ["api", "collections", "grabaciones", "records"]
+        },
+        "description": "Alta de una grabacion con archivo adjunto.\n\nIMPORTANTE: en la fila 'clip' el desplegable debe estar en File, no en Text; los archivos solo viajan por multipart/form-data. Hay que seleccionar el archivo a mano, Postman no guarda la ruta dentro de la coleccion.\n\nNo definas Content-Type manualmente: Postman genera el boundary del multipart."
+      }
+    },
+    {
+      "name": "6. Descargar el clip de video",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Es un video mp4\", () => {",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"video/mp4\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/files/grabaciones/{{record_id}}/{{clip_file}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "files", "grabaciones", "{{record_id}}", "{{clip_file}}"]
+        },
+        "description": "Patron de URL: /api/files/{coleccion}/{idRegistro}/{archivo}\n\nVa sin token: los archivos son publicos por defecto en PocketBase. Para restringirlos hay que marcar el campo como Protected, y entonces su acceso queda sujeto a la regla de vista de la coleccion.\n\nAnade ?download=1 para forzar la descarga en lugar de reproducir."
+      }
+    },
+    {
+      "name": "7. Eliminar una grabacion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 204 sin cuerpo\", () => {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "{{token}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/collections/grabaciones/records/{{record_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "collections", "grabaciones", "records", "{{record_id}}"]
+        },
+        "description": "CUIDADO: borra la grabacion apuntada por record_id, que el request 2 fija en la mas reciente CON video.\n\nResponde 204 No Content, sin cuerpo, que es lo correcto para un borrado.\n\nSolo funciona con token de superusuario: la regla deleteRule esta en null. Con la cuenta del dispositivo devuelve 403, lo cual es intencional."
+      }
+    }
+  ]
+}

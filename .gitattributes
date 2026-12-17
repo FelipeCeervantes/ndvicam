@@ -1,0 +1,17 @@
+# Fin de línea normalizado; los scripts de Windows se quedan con CRLF.
+* text=auto
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+gradlew text eol=lf
+
+# Binarios
+*.stl  binary
+*.png  binary
+*.jpg  binary
+*.pdf  binary
+*.jar  binary
+*.res  binary
+
+# Que GitHub cuente el lenguaje real del proyecto
+*.pas linguist-language=Pascal
+legacy/** linguist-vendored

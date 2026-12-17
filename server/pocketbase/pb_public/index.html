@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDVICam · Galería</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Fira+Code:wght@500&display=swap">
+<style>
+  :root {
+    --primary: #15803d; --on-primary: #fff; --accent: #a16207;
+    --bg: #f0fdf4; --fg: #14532d; --card: #fff; --muted: #e8f0f1; --muted-fg: #475569;
+    --border: #bbf7d0; --danger: #dc2626; --ring: #15803d; --shadow: 0 1px 2px #14532d14, 0 8px 24px #14532d0f;
+    --radius: 18px; --font: "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "Fira Code", ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --primary: #22c55e; --on-primary: #052e16; --accent: #eab308; --bg: #0b1410; --fg: #dcfce7; --card: #12201a;
+            --muted: #1a2e24; --muted-fg: #a3b8ad; --border: #234235; --ring: #4ade80; --shadow: 0 1px 2px #0006, 0 8px 24px #0004; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--fg); }
+  a { color: var(--primary); }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 8px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 20px; }
+  .marca { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; }
+  .logo { width: 44px; height: 44px; border-radius: 14px; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; flex: none; }
+  h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+  .sub { margin: 0; color: var(--muted-fg); font-size: .9rem; }
+  .vivo { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: .85rem; color: var(--muted-fg); }
+  .punto { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 0 var(--primary); animation: latido 2s infinite; }
+  .vivo.error .punto { background: var(--danger); animation: none; }
+  @keyframes latido { 0% { box-shadow: 0 0 0 0 #22c55e80; } 70% { box-shadow: 0 0 0 8px #22c55e00; } 100% { box-shadow: 0 0 0 0 #22c55e00; } }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px;
+         border: 1px solid var(--border); background: var(--card); color: var(--fg); font: 500 .95rem var(--font); text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s; }
+  .btn:hover { border-color: var(--primary); }
+  .btn.primario { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+  .stat b { display: block; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted-fg); font-size: .85rem; }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font: 500 .9rem var(--font); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tarjeta { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .cab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 14px 16px 10px; }
+  .fecha { font-weight: 600; margin-right: auto; }
+  .etiqueta { font-size: .78rem; padding: 3px 10px; border-radius: 999px; background: var(--muted); color: var(--muted-fg); }
+  .notas { margin: 0; padding: 0 16px 10px; color: var(--muted-fg); font-size: .9rem; overflow-wrap: anywhere; }
+  .par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 6px 6px; }
+  .foto { position: relative; border: 0; padding: 0; background: var(--muted); border-radius: 12px; overflow: hidden; cursor: zoom-in; aspect-ratio: 4 / 3; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease-out; }
+  .foto:hover img { transform: scale(1.03); }
+  .badge { position: absolute; left: 8px; bottom: 8px; padding: 2px 10px; border-radius: 999px; font: 600 .75rem var(--font); color: #fff; background: #000a; backdrop-filter: blur(4px); }
+  .badge.ir { background: #7f1d1dcc; }
+  .sin-foto { display: grid; place-items: center; height: 100%; color: var(--muted-fg); font-size: .85rem; }
+
+  .vacio, .aviso { text-align: center; padding: 48px 16px; background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted-fg); }
+  .vacio svg { color: var(--primary); margin-bottom: 8px; }
+  .aviso { border-style: solid; border-color: var(--danger); color: var(--fg); }
+  .esqueleto { background: linear-gradient(90deg, var(--muted) 25%, var(--card) 50%, var(--muted) 75%); background-size: 200% 100%; animation: brillo 1.4s infinite; border-radius: var(--radius); height: 300px; }
+  @keyframes brillo { to { background-position: -200% 0; } }
+
+  dialog { border: 0; padding: 0; background: transparent; max-width: min(1100px, 96vw); width: 100%; }
+  dialog::backdrop { background: #000c; }
+  .visor { background: var(--card); color: var(--fg); border-radius: var(--radius); overflow: hidden; }
+  .visor-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; }
+  .visor-cab .fecha { font-size: .95rem; }
+  .visor img { display: block; width: 100%; max-height: 74vh; object-fit: contain; background: #000; }
+  .icono { width: 44px; padding: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .seg button { min-height: 40px; padding: 0 14px; border: 0; background: var(--card); color: var(--fg); font: 500 .9rem var(--font); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr; } .stats .stat:last-child { grid-column: span 2; } h1 { font-size: 1.3rem; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      </div>
+      <div>
+        <h1>NDVICam · Galería</h1>
+        <p class="sub">Capturas RGB e infrarrojo de la Raspberry Pi</p>
+      </div>
+    </div>
+    <span class="vivo" id="vivo" role="status"><span class="punto" aria-hidden="true"></span><span id="estado">Conectando…</span></span>
+    <a class="btn" href="/admin.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Admin
+    </a>
+  </header>
+
+  <section class="stats" aria-label="Resumen">
+    <div class="stat"><b id="s-total">–</b><span>capturas</span></div>
+    <div class="stat"><b id="s-sesiones">–</b><span>sesiones</span></div>
+    <div class="stat"><b id="s-ultima">–</b><span>última captura</span></div>
+  </section>
+
+  <nav class="filtros" id="filtros" aria-label="Filtrar por sesión"></nav>
+  <main id="lista" class="grid" aria-live="polite" aria-busy="true">
+    <div class="esqueleto"></div><div class="esqueleto"></div>
+  </main>
+</div>
+
+<dialog id="dlg" aria-label="Foto ampliada">
+  <div class="visor">
+    <div class="visor-cab">
+      <button class="btn icono" id="ant" aria-label="Captura anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="btn icono" id="sig" aria-label="Captura siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <span class="fecha" id="v-titulo"></span>
+      <div class="seg" role="group" aria-label="Espectro">
+        <button id="v-rgb" aria-pressed="true">RGB</button><button id="v-ir" aria-pressed="false">Infrarrojo</button>
+      </div>
+      <button class="btn icono" id="cerrar" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <img id="v-img" alt="">
+  </div>
+</dialog>
+
+<script>
+const COL = "capturas";
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos); return n; };
+const url = (r, campo) => `/api/files/${COL}/${r.id}/${r[campo]}`;
+const fecha = (r) => new Date(r.created.replace(" ", "T")).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+
+let items = [], filtro = "", firma = "", visor = { i: 0, campo: "img_rgb" };
+
+function hace(iso) {
+  const s = (Date.now() - new Date(iso.replace(" ", "T"))) / 1000;
+  if (s < 60) return "hace segundos";
+  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+  return `hace ${Math.floor(s / 86400)} d`;
+}
+
+function visibles() { return filtro ? items.filter((r) => (r.sesion || "-") === filtro) : items; }
+
+function foto(r, campo, texto, indice) {
+  const b = el("button", { className: "foto", type: "button", ariaLabel: `Ampliar foto ${texto} del ${fecha(r)}` });
+  if (r[campo]) {
+    b.append(el("img", { src: url(r, campo) + "?thumb=640x480", alt: `${texto}, ${fecha(r)}`, loading: "lazy", decoding: "async", width: 640, height: 480 }));
+  } else {
+    b.append(el("span", { className: "sin-foto", textContent: "Sin imagen" }));
+    b.disabled = true;
+  }
+  b.append(el("span", { className: "badge" + (campo === "img_ir" ? " ir" : ""), textContent: texto }));
+  b.onclick = () => abrir(indice, campo);
+  return b;
+}
+
+function pintarFiltros() {
+  const sesiones = [...new Set(items.map((r) => r.sesion || "-"))];
+  const chips = [["", "Todas"], ...sesiones.map((s) => [s, s])].map(([v, t]) => {
+    const c = el("button", { className: "chip", type: "button", textContent: t });
+    c.setAttribute("aria-pressed", String(filtro === v));
+    c.onclick = () => { filtro = v; pintar(); };
+    return c;
+  });
+  $("filtros").replaceChildren(...(sesiones.length > 1 ? chips : []));
+}
+
+function pintar() {
+  const lista = visibles();
+  $("s-total").textContent = items.length;
+  $("s-sesiones").textContent = new Set(items.map((r) => r.sesion || "-")).size;
+  $("s-ultima").textContent = items.length ? hace(items[0].created) : "–";
+  pintarFiltros();
+  const main = $("lista");
+  main.setAttribute("aria-busy", "false");
+  if (!lista.length) {
+    // contenido fijo (sin datos del usuario), por eso puede ir como HTML
+    main.replaceChildren(el("div", { className: "vacio", style: "grid-column: 1 / -1",
+      innerHTML: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>' +
+        (filtro ? "<p>No hay capturas en esta sesión.</p>" : "<p>Todavía no hay capturas. Cuando la Pi tome fotos aparecerán aquí solas.</p>") }));
+    return;
+  }
+  main.replaceChildren(...lista.map((r, i) => {
+    const cab = el("div", { className: "cab" }, el("span", { className: "fecha", textContent: fecha(r) }));
+    if (r.sesion) cab.append(el("span", { className: "etiqueta", textContent: "Sesión: " + r.sesion }));
+    if (r.parcela) cab.append(el("span", { className: "etiqueta", textContent: "Parcela: " + r.parcela }));
+    const t = el("article", { className: "tarjeta" }, cab);
+    if (r.notas) t.append(el("p", { className: "notas", textContent: r.notas }));
+    t.append(el("div", { className: "par" }, foto(r, "img_rgb", "RGB", i), foto(r, "img_ir", "Infrarrojo", i)));
+    return t;
+  }));
+}
+
+async function cargar() {
+  try {
+    const r = await fetch(`/api/collections/${COL}/records?sort=-created&perPage=100`);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const nueva = d.items.map((x) => x.id + x.updated).join();
+    if (nueva !== firma) { firma = nueva; items = d.items; pintar(); }
+    else $("s-ultima").textContent = items.length ? hace(items[0].created) : "–";
+    $("vivo").classList.remove("error");
+    $("estado").textContent = "En vivo · " + new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch (e) {
+    $("vivo").classList.add("error");
+    $("estado").textContent = "Sin conexión, reintentando…";
+    if (!items.length) $("lista").replaceChildren(el("div", { className: "aviso", style: "grid-column: 1 / -1", textContent: "No se pudo conectar con la Pi (" + e.message + "). Revisa que esté encendida y en la misma red." }));
+  }
+}
+
+// Visor ampliado: flechas para cambiar de captura, RGB/IR para cambiar de espectro, Esc para cerrar.
+function abrir(i, campo) { visor = { i, campo }; mostrarVisor(); $("dlg").showModal(); }
+function mostrarVisor() {
+  const lista = visibles(), r = lista[visor.i];
+  if (!r) return;
+  const campo = r[visor.campo] ? visor.campo : (r.img_rgb ? "img_rgb" : "img_ir");
+  $("v-img").src = url(r, campo);
+  $("v-img").alt = `${campo === "img_rgb" ? "RGB" : "Infrarrojo"}, ${fecha(r)}`;
+  $("v-titulo").textContent = `${fecha(r)} · ${visor.i + 1} de ${lista.length}`;
+  $("v-rgb").setAttribute("aria-pressed", String(campo === "img_rgb"));
+  $("v-ir").setAttribute("aria-pressed", String(campo === "img_ir"));
+  $("ant").disabled = visor.i === 0;
+  $("sig").disabled = visor.i === lista.length - 1;
+}
+$("v-rgb").onclick = () => { visor.campo = "img_rgb"; mostrarVisor(); };
+$("v-ir").onclick = () => { visor.campo = "img_ir"; mostrarVisor(); };
+$("ant").onclick = () => { if (visor.i > 0) { visor.i--; mostrarVisor(); } };
+$("sig").onclick = () => { if (visor.i < visibles().length - 1) { visor.i++; mostrarVisor(); } };
+$("cerrar").onclick = () => $("dlg").close();
+$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+$("dlg").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") $("ant").click();
+  if (e.key === "ArrowRight") $("sig").click();
+});
+
+cargar();
+setInterval(cargar, 10000);
+</script>
+</body>
+</html>

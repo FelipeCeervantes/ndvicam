@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDVICam · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --primary: #15803d; --on-primary: #fff; --accent: #a16207;
+    --bg: #f0fdf4; --fg: #14532d; --card: #fff; --muted: #e8f0f1; --muted-fg: #475569;
+    --border: #bbf7d0; --input: #cfe3d6; --danger: #dc2626; --on-danger: #fff; --ring: #15803d;
+    --shadow: 0 1px 2px #14532d14, 0 8px 24px #14532d0f; --radius: 18px;
+    --font: "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --primary: #22c55e; --on-primary: #052e16; --accent: #eab308; --bg: #0b1410; --fg: #dcfce7; --card: #12201a;
+            --muted: #1a2e24; --muted-fg: #a3b8ad; --border: #234235; --input: #2d4a3c; --danger: #f87171; --on-danger: #2a0606; --ring: #4ade80; --shadow: 0 1px 2px #0006, 0 8px 24px #0004; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--fg); }
+  a { color: var(--primary); }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 20px; }
+  .marca { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+  .logo { width: 44px; height: 44px; border-radius: 14px; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; flex: none; }
+  h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+  h2 { margin: 0 0 4px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+  .sub { margin: 0; color: var(--muted-fg); font-size: .9rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+  .card + .card { margin-top: 16px; }
+  .ayuda { color: var(--muted-fg); font-size: .85rem; margin: 0 0 14px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--border);
+         background: var(--card); color: var(--fg); font: 600 .95rem var(--font); cursor: pointer; text-decoration: none; transition: background .15s, border-color .15s, opacity .15s; white-space: nowrap; }
+  .btn:hover { border-color: var(--primary); }
+  .btn.primario { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .btn.peligro { background: transparent; border-color: var(--danger); color: var(--danger); }
+  .btn.peligro.lleno { background: var(--danger); color: var(--on-danger); }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .btn .giro { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: giro .7s linear infinite; display: none; }
+  .btn[aria-busy="true"] .giro { display: inline-block; }
+  @keyframes giro { to { transform: rotate(360deg); } }
+
+  .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  label.campo { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 500; }
+  input[type=text], input[type=email], input[type=password], input[type=number] {
+    font: 400 1rem var(--font); min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--input); background: var(--bg); color: var(--fg); width: 100%; min-width: 0; }
+  input:focus-visible { outline-offset: 0; }
+  .pista { color: var(--muted-fg); font-weight: 400; font-size: .78rem; }
+  .error-campo { color: var(--danger); font-size: .9rem; margin: 8px 0 0; min-height: 1.4em; }
+
+  /* login */
+  .login { max-width: 420px; margin: 8vh auto 0; }
+  .clave { position: relative; }
+  .clave input { padding-right: 52px; }
+  .ojo { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 40px; border: 0; background: transparent; color: var(--muted-fg); cursor: pointer; border-radius: 8px; }
+
+  /* panel */
+  .layout { display: grid; gap: 16px; }
+  @media (min-width: 1000px) { .layout { grid-template-columns: 400px minmax(0, 1fr); align-items: start; } .col-izq { position: sticky; top: 16px; } }
+  .progreso { margin: 12px 0 0; font-size: .9rem; color: var(--muted-fg); display: flex; align-items: center; gap: 8px; min-height: 1.5em; }
+  .barra { height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; margin-top: 8px; display: none; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .4s ease-out; }
+
+  .programa { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); }
+  .programa:first-child { border-top: 0; }
+  .programa b { overflow-wrap: anywhere; }
+  .programa .det { grid-column: 1 / -1; color: var(--muted-fg); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+  .acciones { display: flex; align-items: center; gap: 8px; }
+  .switch { position: relative; width: 52px; height: 30px; flex: none; }
+  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; position: absolute; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--input); transition: background .2s; }
+  .switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0004; transition: transform .2s; }
+  .switch input:checked + span { background: var(--primary); }
+  .switch input:checked + span::after { transform: translateX(22px); }
+  .switch input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; color: var(--primary); }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] summary { margin-bottom: 8px; }
+  .icono-btn { width: 44px; padding: 0; }
+
+  .barra-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .barra-cap h2 { margin-right: auto; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .chip { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font: 500 .88rem var(--font); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .captura { padding: 16px 0; border-top: 1px solid var(--border); }
+  .captura .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 10px; font-size: .9rem; }
+  .captura .meta b { margin-right: auto; }
+  .id { font-family: ui-monospace, Consolas, monospace; color: var(--muted-fg); font-size: .8rem; }
+  .par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .par a { position: relative; display: block; border-radius: 12px; overflow: hidden; background: var(--muted); aspect-ratio: 4 / 3; }
+  .par img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge { position: absolute; left: 8px; bottom: 8px; padding: 2px 10px; border-radius: 999px; font: 600 .75rem var(--font); color: #fff; background: #000a; }
+  .badge.ir { background: #7f1d1dcc; }
+  .editar { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; }
+  .editar .botones { display: flex; gap: 8px; }
+  .vacio { text-align: center; color: var(--muted-fg); padding: 32px 8px; }
+
+  .toasts { position: fixed; z-index: 10; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; width: min(440px, calc(100vw - 32px)); }
+  .toast { background: var(--fg); color: var(--bg); padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 24px #0004; font-size: .95rem; animation: entra .2s ease-out; }
+  .toast.error { background: var(--danger); color: var(--on-danger); }
+  @keyframes entra { from { transform: translateY(8px); opacity: 0; } }
+
+  dialog { border: 0; border-radius: var(--radius); padding: 22px; background: var(--card); color: var(--fg); max-width: 400px; width: calc(100vw - 32px); box-shadow: 0 20px 60px #0005; }
+  dialog::backdrop { background: #0009; }
+  dialog h3 { margin: 0 0 8px; }
+  dialog p { margin: 0 0 18px; color: var(--muted-fg); }
+  dialog .botones { display: flex; justify-content: flex-end; gap: 8px; }
+  .oculto { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      </div>
+      <div>
+        <h1>NDVICam · Admin</h1>
+        <p class="sub" id="quien">Panel de control de la cámara</p>
+      </div>
+    </div>
+    <a class="btn" href="/">Ver galería</a>
+    <button class="btn oculto" id="salir" type="button">Salir</button>
+  </header>
+
+  <!-- Acceso con la misma cuenta de superusuario de PocketBase -->
+  <form id="login" class="card login" novalidate>
+    <h2>Iniciar sesión</h2>
+    <p class="ayuda">Usa tu cuenta de superusuario de PocketBase.</p>
+    <div class="campos" style="grid-template-columns: 1fr">
+      <label class="campo">Correo<input name="correo" type="email" autocomplete="username" required></label>
+      <label class="campo">Contraseña
+        <span class="clave">
+          <input name="clave" id="clave" type="password" autocomplete="current-password" required>
+          <button class="ojo" type="button" id="ver-clave" aria-label="Mostrar contraseña" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+      </label>
+    </div>
+    <button class="btn primario" style="width:100%"><span class="giro" aria-hidden="true"></span>Entrar</button>
+    <p class="error-campo" id="login-error" role="alert"></p>
+  </form>
+
+  <div id="panel" class="layout oculto">
+    <div class="col-izq">
+      <form id="tomar" class="card">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          Tomar fotos ahora
+        </h2>
+        <p class="ayuda">La Pi toma cada par (RGB + infrarrojo) y lo sube. Aparecen en la lista en unos segundos.</p>
+        <div class="campos">
+          <label class="campo">Sesión<input name="sesion" type="text" placeholder="vuelo-1" maxlength="60"></label>
+          <label class="campo">Parcela<input name="parcela" type="text" placeholder="Lote 1" maxlength="60"></label>
+          <label class="campo">Pares <span class="pista">1 a 50</span><input name="pares" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
+          <label class="campo">Segundos entre pares <span class="pista">0 a 3600</span><input name="cada" type="number" min="0" max="3600" value="5" inputmode="numeric"></label>
+        </div>
+        <button class="btn primario" style="width:100%"><span class="giro" aria-hidden="true"></span>Tomar fotos</button>
+        <div class="barra" id="tomar-barra"><i></i></div>
+        <p class="progreso" id="tomar-msg" role="status"></p>
+      </form>
+
+      <section class="card" aria-labelledby="t-prog">
+        <h2 id="t-prog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Tomas programadas
+        </h2>
+        <p class="ayuda">La Pi revisa los programas activos cada minuto y dispara la cámara sola.</p>
+        <div id="programas"></div>
+        <details id="nuevo-det">
+          <summary>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Nuevo programa
+          </summary>
+          <form id="nuevo-programa" novalidate>
+            <div class="campos">
+              <label class="campo" style="grid-column: 1 / -1">Nombre<input name="nombre" type="text" required maxlength="60" placeholder="Monitoreo lote 1"></label>
+              <label class="campo">Cada (minutos)<input name="cada_min" type="number" min="1" value="10" required inputmode="numeric"></label>
+              <label class="campo">Pares por toma<input name="pares" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
+              <label class="campo">Segundos entre pares<input name="cada_seg" type="number" min="0" max="3600" value="5" inputmode="numeric"></label>
+              <label class="campo">Sesión <span class="pista">vacío = usa el nombre</span><input name="sesion" type="text" maxlength="60"></label>
+              <label class="campo">Parcela<input name="parcela" type="text" maxlength="60"></label>
+            </div>
+            <button class="btn primario" style="width:100%"><span class="giro" aria-hidden="true"></span>Agregar programa</button>
+            <p class="error-campo" id="prog-error" role="alert"></p>
+          </form>
+        </details>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="t-cap">
+      <div class="barra-cap">
+        <h2 id="t-cap">Capturas <span class="pista" id="cap-total"></span></h2>
+        <button class="btn" id="recargar" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          Actualizar
+        </button>
+      </div>
+      <div class="chips" id="filtros" aria-label="Filtrar por sesión"></div>
+      <div id="capturas" aria-live="polite"></div>
+    </section>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<dialog id="confirmar">
+  <h3 id="c-titulo">¿Borrar?</h3>
+  <p id="c-texto"></p>
+  <div class="botones">
+    <button class="btn" id="c-no" type="button">Cancelar</button>
+    <button class="btn peligro lleno" id="c-si" type="button">Borrar</button>
+  </div>
+</dialog>
+
+<script>
+let token = "";
+try { token = sessionStorage.getItem("pb_token") || ""; } catch (_) {}
+let capturas = [], filtro = "";
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos); return n; };
+const fecha = (iso) => new Date(iso.replace(" ", "T")).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+
+function toast(texto, error) {
+  const t = el("div", { className: "toast" + (error ? " error" : ""), textContent: texto, role: error ? "alert" : "status" });
+  $("toasts").append(t);
+  setTimeout(() => t.remove(), error ? 6000 : 3500);
+}
+
+// Botón con estado "cargando": deshabilitado mientras corre la acción (evita doble clic).
+async function ocupado(boton, accion) {
+  boton.disabled = true; boton.setAttribute("aria-busy", "true");
+  try { return await accion(); } finally { boton.disabled = false; boton.removeAttribute("aria-busy"); }
+}
+
+function confirmar(titulo, texto) {
+  $("c-titulo").textContent = titulo; $("c-texto").textContent = texto;
+  $("confirmar").showModal(); $("c-no").focus();
+  return new Promise((ok) => {
+    const fin = (v) => { $("confirmar").close(); $("c-si").onclick = $("c-no").onclick = null; ok(v); };
+    $("c-si").onclick = () => fin(true); $("c-no").onclick = () => fin(false);
+    $("confirmar").oncancel = () => fin(false);
+  });
+}
+
+async function api(ruta, opciones = {}) {
+  const r = await fetch(ruta, { ...opciones, headers: { "Content-Type": "application/json", ...(token ? { Authorization: token } : {}) } });
+  if (r.status === 401) { salir(); throw new Error("La sesión expiró, vuelve a entrar"); }
+  const datos = r.status === 204 ? null : await r.json();
+  if (!r.ok) throw new Error(datos?.message || "HTTP " + r.status);
+  return datos;
+}
+
+function mostrarPanel(si) {
+  $("login").classList.toggle("oculto", si);
+  $("panel").classList.toggle("oculto", !si);
+  $("salir").classList.toggle("oculto", !si);
+  if (si) { cargarProgramas(); cargarCapturas(); }
+}
+function salir() {
+  token = "";
+  try { sessionStorage.removeItem("pb_token"); sessionStorage.removeItem("pb_correo"); } catch (_) {}
+  $("quien").textContent = "Panel de control de la cámara";
+  mostrarPanel(false);
+}
+$("salir").onclick = salir;
+
+// ---------------- login
+$("ver-clave").onclick = () => {
+  const ver = $("clave").type === "password";
+  $("clave").type = ver ? "text" : "password";
+  $("ver-clave").setAttribute("aria-pressed", String(ver));
+  $("ver-clave").setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
+};
+$("login").onsubmit = (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  if (!f.correo.value || !f.clave.value) { $("login-error").textContent = "Escribe tu correo y tu contraseña."; return; }
+  ocupado(f.querySelector("button.primario"), async () => {
+    try {
+      const d = await api("/api/collections/_superusers/auth-with-password", { method: "POST", body: JSON.stringify({ identity: f.correo.value, password: f.clave.value }) });
+      token = d.token;
+      try { sessionStorage.setItem("pb_token", token); sessionStorage.setItem("pb_correo", d.record.email); } catch (_) {}
+      $("quien").textContent = "Sesión: " + d.record.email;
+      f.clave.value = ""; $("login-error").textContent = "";
+      mostrarPanel(true);
+    } catch (e) { $("login-error").textContent = "No se pudo entrar: " + e.message; }
+  });
+};
+
+// ---------------- tomar fotos: espera a que lleguen los pares en lugar de un tiempo fijo
+async function totalCapturas() {
+  return (await api("/api/collections/capturas/records?perPage=1&fields=id")).totalItems;
+}
+$("tomar").onsubmit = (ev) => {
+  ev.preventDefault();
+  const f = ev.target, boton = f.querySelector("button.primario");
+  ocupado(boton, async () => {
+    const barra = $("tomar-barra"), msg = $("tomar-msg");
+    try {
+      const antes = await totalCapturas();
+      const d = await api("/api/ndvicam/capturar", { method: "POST",
+        body: JSON.stringify({ sesion: f.sesion.value, parcela: f.parcela.value, pares: f.pares.value, cada: f.cada.value }) });
+      toast(`Orden enviada: ${d.pares} par(es).`);
+      barra.style.display = "block"; barra.firstChild.style.width = "4%";
+      const limite = Date.now() + (d.pares * (d.cada + 10) + 30) * 1000;
+      let llegaron = 0;
+      while (Date.now() < limite && llegaron < d.pares) {
+        msg.textContent = `Esperando fotos de la Pi… ${llegaron} de ${d.pares}`;
+        await new Promise((r) => setTimeout(r, 3000));
+        llegaron = Math.max(0, (await totalCapturas()) - antes);
+        barra.firstChild.style.width = Math.max(4, 100 * llegaron / d.pares) + "%";
+      }
+      cargarCapturas();
+      if (llegaron >= d.pares) { msg.textContent = `Listo: ${d.pares} par(es) guardado(s).`; toast("Fotos guardadas en PocketBase."); }
+      else { msg.textContent = `Llegaron ${llegaron} de ${d.pares}. Si la cámara estaba ocupada, intenta de nuevo.`; toast("No llegaron todas las fotos.", true); }
+    } catch (e) { msg.textContent = ""; toast("Error: " + e.message, true); }
+    setTimeout(() => { barra.style.display = "none"; barra.firstChild.style.width = "0"; }, 2500);
+  });
+};
+
+// ---------------- programas
+function hace(seg) {
+  if (!seg) return "aún no ha corrido";
+  const s = Date.now() / 1000 - seg;
+  if (s < 90) return "última: hace segundos";
+  if (s < 5400) return `última: hace ${Math.round(s / 60)} min`;
+  return `última: hace ${Math.round(s / 3600)} h`;
+}
+async function cargarProgramas() {
+  try {
+    const d = await api("/api/collections/programas/records?sort=nombre&perPage=100");
+    if (!d.items.length) { $("programas").replaceChildren(el("p", { className: "vacio", textContent: "No hay programas. Crea uno abajo." })); return; }
+    $("programas").replaceChildren(...d.items.map((p) => {
+      const sw = el("label", { className: "switch", title: "Activar o pausar" },
+        el("input", { type: "checkbox", checked: p.activo, ariaLabel: `Programa ${p.nombre} activo` }), el("span"));
+      const chk = sw.firstChild;
+      chk.onchange = async () => {
+        try { await api(`/api/collections/programas/records/${p.id}`, { method: "PATCH", body: JSON.stringify({ activo: chk.checked }) });
+              toast(`"${p.nombre}" ${chk.checked ? "activado" : "pausado"}.`); }
+        catch (e) { chk.checked = !chk.checked; toast("Error: " + e.message, true); }
+      };
+      const borrar = el("button", { className: "btn peligro icono-btn", type: "button", ariaLabel: `Borrar programa ${p.nombre}`,
+        innerHTML: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>' });
+      borrar.onclick = async () => {
+        if (!await confirmar("¿Borrar programa?", `Se borrará "${p.nombre}". Las fotos ya tomadas no se borran.`)) return;
+        try { await api(`/api/collections/programas/records/${p.id}`, { method: "DELETE" }); toast("Programa borrado."); cargarProgramas(); }
+        catch (e) { toast("Error: " + e.message, true); }
+      };
+      return el("div", { className: "programa" },
+        el("b", { textContent: p.nombre }),
+        el("div", { className: "acciones" }, sw, borrar),
+        el("div", { className: "det" },
+          el("span", { textContent: `cada ${p.cada_min} min · ${p.pares || 1} par(es)` }),
+          el("span", { textContent: hace(p.ultima_ts) })));
+    }));
+  } catch (e) { $("programas").replaceChildren(el("p", { className: "error-campo", textContent: "Error: " + e.message })); }
+}
+$("nuevo-programa").onsubmit = (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  if (!f.nombre.value.trim()) { $("prog-error").textContent = "Ponle un nombre al programa."; f.nombre.focus(); return; }
+  if (!(Number(f.cada_min.value) >= 1)) { $("prog-error").textContent = "Los minutos deben ser 1 o más."; f.cada_min.focus(); return; }
+  ocupado(f.querySelector("button.primario"), async () => {
+    try {
+      await api("/api/collections/programas/records", { method: "POST", body: JSON.stringify({
+        nombre: f.nombre.value.trim(), cada_min: Number(f.cada_min.value), pares: Number(f.pares.value), cada_seg: Number(f.cada_seg.value),
+        sesion: f.sesion.value, parcela: f.parcela.value, activo: true }) });
+      $("prog-error").textContent = ""; f.nombre.value = "";
+      $("nuevo-det").open = false;
+      toast("Programa agregado y activo.");
+      cargarProgramas();
+    } catch (e) { $("prog-error").textContent = "Error: " + e.message; }
+  });
+};
+
+// ---------------- capturas
+function pintarCapturas() {
+  const sesiones = [...new Set(capturas.map((c) => c.sesion || "-"))];
+  $("filtros").replaceChildren(...(sesiones.length > 1 ? [["", "Todas"], ...sesiones.map((s) => [s, s])] : []).map(([v, t]) => {
+    const c = el("button", { className: "chip", type: "button", textContent: t });
+    c.setAttribute("aria-pressed", String(filtro === v));
+    c.onclick = () => { filtro = v; pintarCapturas(); };
+    return c;
+  }));
+  const lista = filtro ? capturas.filter((c) => (c.sesion || "-") === filtro) : capturas;
+  $("cap-total").textContent = `· ${capturas.length}`;
+  if (!lista.length) { $("capturas").replaceChildren(el("p", { className: "vacio", textContent: "Todavía no hay capturas. Usa “Tomar fotos ahora”." })); return; }
+  $("capturas").replaceChildren(...lista.map((c) => {
+    const foto = (campo, texto) => c[campo]
+      ? el("a", { href: `/api/files/capturas/${c.id}/${c[campo]}`, target: "_blank", rel: "noopener", ariaLabel: `Abrir ${texto} en grande` },
+          el("img", { src: `/api/files/capturas/${c.id}/${c[campo]}?thumb=640x480`, alt: texto, loading: "lazy", width: 640, height: 480 }),
+          el("span", { className: "badge" + (campo === "img_ir" ? " ir" : ""), textContent: texto }))
+      : el("div", { className: "vacio", textContent: texto + ": sin imagen" });
+    const campo = (nombre, texto) => {
+      const i = el("input", { type: "text", name: nombre, value: c[nombre] || "", maxLength: 200 });
+      return [el("label", { className: "campo" }, texto, i), i];
+    };
+    const [lSes, iSes] = campo("sesion", "Sesión"), [lPar, iPar] = campo("parcela", "Parcela"), [lNot, iNot] = campo("notas", "Notas");
+    const guardar = el("button", { className: "btn primario", type: "button" }, el("span", { className: "giro", ariaHidden: "true" }), "Guardar");
+    guardar.onclick = () => ocupado(guardar, async () => {
+      try { await api(`/api/collections/capturas/records/${c.id}`, { method: "PATCH", body: JSON.stringify({ sesion: iSes.value, parcela: iPar.value, notas: iNot.value }) });
+            Object.assign(c, { sesion: iSes.value, parcela: iPar.value, notas: iNot.value }); toast("Cambios guardados."); }
+      catch (e) { toast("Error: " + e.message, true); }
+    });
+    const borrar = el("button", { className: "btn peligro", type: "button", textContent: "Borrar" });
+    borrar.onclick = async () => {
+      if (!await confirmar("¿Borrar captura?", `Se borrarán las dos fotos del ${fecha(c.created)} (no se puede deshacer).`)) return;
+      try { await api(`/api/collections/capturas/records/${c.id}`, { method: "DELETE" }); toast("Captura borrada."); cargarCapturas(); }
+      catch (e) { toast("Error: " + e.message, true); }
+    };
+    return el("article", { className: "captura" },
+      el("div", { className: "meta" }, el("b", { textContent: fecha(c.created) }), el("span", { className: "id", textContent: c.id })),
+      el("div", { className: "par" }, foto("img_rgb", "RGB"), foto("img_ir", "Infrarrojo")),
+      el("div", { className: "editar" }, lSes, lPar, lNot, el("div", { className: "botones" }, guardar, borrar)));
+  }));
+}
+async function cargarCapturas() {
+  try { capturas = (await api("/api/collections/capturas/records?sort=-created&perPage=50")).items; pintarCapturas(); }
+  catch (e) { $("capturas").replaceChildren(el("p", { className: "error-campo", textContent: "Error: " + e.message })); }
+}
+$("recargar").onclick = () => { cargarCapturas(); cargarProgramas(); };
+
+try { const correo = sessionStorage.getItem("pb_correo"); if (token && correo) $("quien").textContent = "Sesión: " + correo; } catch (_) {}
+mostrarPanel(!!token);
+</script>
+</body>
+</html>
